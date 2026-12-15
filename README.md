@@ -31,6 +31,27 @@ Install the library using Composer:
 composer require quilhasoft/jasperphp:dev-master
 ```
 
+### TCPDF 7
+JasperPHP works with TCPDF 6 (`^6.3.5`) and TCPDF 7 (`^7.0`). TCPDF 7 requires PHP 8.2 or higher and the `curl` extension, and fixes security advisories that affect every TCPDF 6 release.
+
+TCPDF 7 does not ship its font files: they are generated at install time, and Composer only runs the scripts of the root project. Add the step to your project's `composer.json`, as described in the [TCPDF README](https://github.com/tecnickcom/TCPDF#migrating-font-assets):
+
+```json
+{
+    "scripts": {
+        "tc-lib-pdf-fonts": [
+            "[ -d vendor/tecnickcom/tc-lib-pdf-font ] && make -C vendor/tecnickcom/tc-lib-pdf-font deps fonts || true"
+        ],
+        "post-install-cmd": ["@tc-lib-pdf-fonts"],
+        "post-update-cmd": ["@tc-lib-pdf-fonts"]
+    }
+}
+```
+
+Without the fonts, rendering fails with `unable to read file: helvetica.json`.
+
+Rectangles (`<rectangle>`) with `radius="0"` and a `pen` are drawn with TCPDF 7. TCPDF 6 skips their border because of how its `Rect()` reads the border style, so reports designed with TCPDF 6 may show frames that were not visible before.
+
 ## Quick Start
 Here is a basic example of how to generate a report. For a more detailed and runnable example, see `public/index.php`.
 
